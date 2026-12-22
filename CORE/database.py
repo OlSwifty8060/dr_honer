@@ -288,3 +288,15 @@ async def delete_subtask(user_id: int, subtask_id: int, db_path: str = DB_PATH) 
         return cursor.rowcount > 0
     finally:
         await db.close()
+
+async def delete_done_tasks(user_id: int, db_path: str = DB_PATH) -> int:
+    db = await _connect(db_path)
+    try:
+        cursor = await db.execute(
+            "DELETE FROM tasks WHERE user_id = ? AND is_done = 1",
+            (user_id,),
+        )
+        await db.commit()
+        return cursor.rowcount
+    finally:
+        await db.close()
