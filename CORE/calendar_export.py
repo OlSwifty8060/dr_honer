@@ -59,14 +59,16 @@ def build_ics_content(tasks: list[dict]) -> str:
     return "\r\n".join(lines) + "\r\n"
 
 
-def export_tasks_to_ics(tasks: list[dict], username: str, output_dir: str = ".") -> str:
+def export_tasks_to_ics(tasks: list[dict], username: str, output_dir: str | None = None) -> str:
+    if output_dir is None:
+        output_dir = os.path.join(os.path.expanduser("~"), "Downloads", "CalendarTodo_Export")
+    os.makedirs(output_dir, exist_ok=True)
     filename = f"calendar_todo_{username}.ics"
     filepath = os.path.abspath(os.path.join(output_dir, filename))
     content = build_ics_content(tasks)
-    with open(filepath, "w", encoding="utf-8") as file:
+    with open(filepath, "w", encoding="utf-8", newline="") as file:
         file.write(content)
     return filepath
-
 
 def build_google_calendar_url(task: dict) -> str:
     params = [("action", "TEMPLATE"), ("text", task.get("title", ""))]
